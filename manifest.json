@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "tomydng.translate-popup",
+  "name": "Translate Popup",
+  "version": "1.0.0",
+  "author": "tomydng",
+  "description": "Open Google Translate in a floating window on the current workspace",
+  "license": "MIT",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Translate Popup",
+    "description": "Bring Google Translate to the current workspace",
+    "category": "Productivity",
+    "defaultSection": "right",
+    "allowMultiple": false
+  }
+}

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+exec 9>"${XDG_RUNTIME_DIR:?}/google-translate-popup.lock"
+flock 9
+
+workspace=$(hyprctl -j activeworkspace | jq -er '.id | numbers')
+class='chrome-translate.google.com__-Default'
+find_window() {
+  hyprctl -j clients | jq -r --arg class "$class" 'first(.[] | select(.class == $class) | .address) // empty'
+}
+address=$(find_window)
+if [[ -z "$address" ]]; then
+  omarchy launch webapp 'https://translate.google.com/?sl=auto&tl=vi&op=translate' 9>&- &
+  for ((attempt=0; attempt<60; attempt++)); do
+    address=$(find_window)
+    [[ -z "$address" ]] || break
+    sleep .1
+  done
+fi
+[[ "$address" =~ ^0x[0-9a-fA-F]+$ ]] || exit 1
+hyprctl dispatch "hl.dsp.window.move({ workspace = \"$workspace\", follow = false, window = \"address:$address\" })" >/dev/null
+hyprctl dispatch "hl.dsp.window.float({ action = \"on\", window = \"address:$address\" })" >/dev/null
+hyprctl dispatch "hl.dsp.window.resize({ x = 900, y = 620, relative = false, window = \"address:$address\" })" >/dev/null
+hyprctl dispatch "hl.dsp.window.center({ window = \"address:$address\" })" >/dev/null
+hyprctl dispatch "hl.dsp.focus({ window = \"address:$address\" })" >/dev/null

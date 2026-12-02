@@ -2,12 +2,23 @@
 set -euo pipefail
 
 exec 9>"${XDG_RUNTIME_DIR:?}/google-translate-popup.lock"
-flock 9
+flock -n 9 || exit 0
 
-workspace=$(hyprctl -j activeworkspace | jq -er '.id | numbers')
+run_hyprctl() {
+  timeout --kill-after=1s 2s hyprctl "$@"
+}
+
+# A visible scratchpad or Quake console takes precedence over the desktop beneath it.
+workspace=$(run_hyprctl -j monitors | jq -er '
+  first(.[] | select(.focused))
+  | if .specialWorkspace.id != 0 then .specialWorkspace.name
+    else (.activeWorkspace.id | tostring)
+    end
+  | @json
+')
 class='chrome-translate.google.com__-Default'
 find_window() {
-  hyprctl -j clients | jq -r --arg class "$class" 'first(.[] | select(.class == $class) | .address) // empty'
+  run_hyprctl -j clients | jq -r --arg class "$class" 'first(.[] | select(.class == $class) | .address) // empty'
 }
 address=$(find_window)
 if [[ -z "$address" ]]; then
@@ -19,8 +30,8 @@ if [[ -z "$address" ]]; then
   done
 fi
 [[ "$address" =~ ^0x[0-9a-fA-F]+$ ]] || exit 1
-hyprctl dispatch "hl.dsp.window.move({ workspace = \"$workspace\", follow = false, window = \"address:$address\" })" >/dev/null
-hyprctl dispatch "hl.dsp.window.float({ action = \"on\", window = \"address:$address\" })" >/dev/null
-hyprctl dispatch "hl.dsp.window.resize({ x = 900, y = 620, relative = false, window = \"address:$address\" })" >/dev/null
-hyprctl dispatch "hl.dsp.window.center({ window = \"address:$address\" })" >/dev/null
-hyprctl dispatch "hl.dsp.focus({ window = \"address:$address\" })" >/dev/null
+run_hyprctl dispatch "hl.dsp.window.move({ workspace = $workspace, follow = false, window = \"address:$address\" })" >/dev/null
+run_hyprctl dispatch "hl.dsp.window.float({ action = \"on\", window = \"address:$address\" })" >/dev/null
+run_hyprctl dispatch "hl.dsp.window.resize({ x = 900, y = 620, relative = false, window = \"address:$address\" })" >/dev/null
+run_hyprctl dispatch "hl.dsp.window.center({ window = \"address:$address\" })" >/dev/null
+run_hyprctl dispatch "hl.dsp.focus({ window = \"address:$address\" })" >/dev/null

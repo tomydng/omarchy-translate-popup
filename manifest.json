@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "tomydng.translate-popup",
   "name": "Translate Popup",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "tomydng",
   "description": "Open Google Translate in a floating window on the current workspace",
   "license": "MIT",

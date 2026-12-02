@@ -1,10 +1,10 @@
 # Translate Popup
 
-Open Google Translate in a floating window from the Omarchy bar. Opening it again focuses the existing window and moves it to the current workspace. The page opens with automatic source detection and Vietnamese as the target language. It uses the official Google Translate website. Text is sent to Google when you enter it there.
+Open Google Translate in a floating window from the Omarchy bar. Opening it again focuses the existing window and moves it to the current workspace, including a visible scratchpad or Quake console. The page opens with automatic source detection and Vietnamese as the target language. It uses the official Google Translate website. Text is sent to Google when you enter it there.
 
 ## Install
 
-Requires Omarchy 4 with Hyprland Lua support, Google Chrome as the default browser, Bash, jq and flock. Tested with Google Chrome on Omarchy 4.5.
+Requires Omarchy 4 with Hyprland Lua support, Google Chrome as the default browser, Bash, jq, flock and GNU timeout. Tested with Google Chrome on Omarchy 4.5.
 
 ```bash
 omarchy plugin add https://github.com/tomydng/omarchy-translate-popup.git --enable
